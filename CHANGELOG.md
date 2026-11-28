@@ -1,0 +1,7 @@
+# 1.0.0
+
+- First release: ranked Best in Slot lists from the Wowhead class guides for all 9 classes, a tab per spec of your class.
+- `/bis` opens the window: every slot in the guide's order, where each item comes from, what you wear and what is in your bags.
+- Item tooltips say "BiS 1", "BiS 2", "BiS 3" and mark everything the guide calls BiS.
+- Items of the other faction are left out.
+- Pre-raid lists by default, with a Phase 1 switch for raid loot once the guides list it.

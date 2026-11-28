@@ -1,0 +1,487 @@
+# Builds ForeverBisLists/Data.lua from the Wowhead Forever BiS guides of every class.
+# Run: python -I tools/build_data.py
+# Every slot table of a guide becomes a ranked list, in the guide's own order.
+import concurrent.futures
+import datetime
+import json
+import os
+import re
+import urllib.request
+
+BASE = "https://www.wowhead.com/forever/"
+# class token, spec key, tab name, guide
+GUIDES = [
+    ("WARRIOR", "arms", "Arms", "guide/classes/warrior/arms/bis-gear"),
+    ("WARRIOR", "fury", "Fury", "guide/classes/warrior/fury/bis-gear"),
+    ("WARRIOR", "protection", "Protection", "guide/classes/warrior/protection/bis-gear"),
+    ("PALADIN", "holy", "Holy", "guide/classes/paladin/holy/bis-gear"),
+    ("PALADIN", "protection", "Protection", "guide/classes/paladin/protection/bis-gear"),
+    ("PALADIN", "retribution", "Retribution", "guide/classes/paladin/retribution/bis-gear"),
+    ("HUNTER", "beast-mastery", "Beast Mastery", "guide/classes/hunter/beast-mastery/bis-gear"),
+    ("HUNTER", "marksmanship", "Marksmanship", "guide/classes/hunter/marksmanship/bis-gear"),
+    ("HUNTER", "survival", "Survival", "guide/classes/hunter/survival/bis-gear"),
+    ("ROGUE", "assassination", "Assassination", "guide/classes/rogue/assassination/bis-gear"),
+    ("ROGUE", "combat", "Combat", "guide/classes/rogue/combat/bis-gear"),
+    ("ROGUE", "subtlety", "Subtlety", "guide/classes/rogue/subtlety/bis-gear"),
+    ("PRIEST", "discipline", "Discipline", "guide/classes/priest/discipline/bis-gear"),
+    ("PRIEST", "holy", "Holy", "guide/classes/priest/holy/bis-gear"),
+    ("PRIEST", "shadow", "Shadow", "guide/classes/priest/shadow/bis-gear"),
+    ("SHAMAN", "elemental", "Elemental", "guide/classes/shaman/elemental/bis-gear"),
+    ("SHAMAN", "enhancement", "Enhancement", "guide/classes/shaman/enhancement/bis-gear"),
+    ("SHAMAN", "restoration", "Restoration", "guide/classes/shaman/restoration/bis-gear"),
+    ("MAGE", "arcane", "Arcane", "guide/classes/mage/arcane/bis-gear"),
+    ("MAGE", "fire", "Fire", "guide/classes/mage/fire/bis-gear"),
+    ("MAGE", "frost", "Frost", "guide/classes/mage/frost/bis-gear"),
+    ("WARLOCK", "affliction", "Affliction", "guide/classes/warlock/affliction/bis-gear"),
+    ("WARLOCK", "demonology", "Demonology", "guide/classes/warlock/demonology/bis-gear"),
+    ("WARLOCK", "destruction", "Destruction", "guide/classes/warlock/destruction/bis-gear"),
+    ("DRUID", "balance", "Balance", "guide/classes/druid/balance/bis-gear"),
+    ("DRUID", "feral-dps", "Feral DPS", "guide=35234"),
+    ("DRUID", "feral-tank", "Feral Tank", "guide=35308"),
+    ("DRUID", "restoration", "Restoration", "guide/classes/druid/restoration/bis-gear"),
+]
+UA = {"User-Agent": "Mozilla/5.0"}
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "ForeverBisLists", "Data.lua")
+CACHE = os.path.join(HERE, ".cache")
+BS = chr(92)
+TAG = re.compile(r"\[/?[a-z0-9]+[^\]]*\]")
+WS = re.compile(r"\s+")
+ENT = re.compile(r"\[(npc|quest|zone|currency|faction|spell|skill|object|item)=(\d+)[^\]]*\]")
+SIDE = re.compile(r"side_(alliance|horde)|icons/(alliance|horde)\.png|(27798)\.png")
+
+# heading keyword -> (label, inventory slots); the first match wins
+SLOT_KEYS = [
+    ("Non-Dagger Main-Hand", "Main Hand (no dagger)", [16]), ("Dagger Main-Hand", "Main Hand (dagger)", [16]),
+    ("Main-Hand", "Main Hand", [16]), ("Two-Handed", "Two-Hand", [16]), ("One-Handed", "One-Hand", [16]),
+    ("Off-Hand", "Off Hand", [17]), ("Offhand", "Off Hand", [17]), ("Shield", "Shield", [17]),
+    ("Ranged", "Ranged", [18]), ("Wand", "Wand", [18]), ("Libram", "Libram", [18]), ("Idol", "Idol", [18]),
+    ("Relic", "Relic", [18]), ("Weapon", "Weapon", [16]),
+    ("Head", "Head", [1]), ("Neck", "Neck", [2]), ("Shoulder", "Shoulders", [3]), ("Back", "Back", [15]),
+    ("Chest", "Chest", [5]), ("Wrist", "Wrists", [9]), ("Hand", "Hands", [10]), ("Waist", "Waist", [6]),
+    ("Leg", "Legs", [7]), ("Feet", "Feet", [8]), ("Ring", "Rings", [11, 12]), ("Trinket", "Trinkets", [13, 14]),
+]
+ORDER = ["Head", "Neck", "Shoulders", "Back", "Chest", "Wrists", "Hands", "Waist", "Legs", "Feet", "Rings", "Trinkets",
+         "Weapon", "Main Hand", "Main Hand (no dagger)", "Main Hand (dagger)", "One-Hand", "Two-Hand", "Off Hand",
+         "Shield", "Ranged", "Wand", "Libram", "Idol", "Totem", "Relic"]
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers=UA)
+    return urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+
+
+# Names --------------------------------------------------------------------
+
+os.makedirs(CACHE, exist_ok=True)
+NAMES_FILE = os.path.join(CACHE, "names.json")
+try:
+    NAMES = json.load(open(NAMES_FILE, encoding="utf-8"))
+except Exception:
+    NAMES = {}
+
+
+def lookup(kind, ident):
+    key = "%s:%s" % (kind, ident)
+    if key in NAMES:
+        return NAMES[key]
+    val = None
+    if kind in ("item", "npc", "quest", "zone", "currency", "spell", "object"):
+        try:
+            d = json.loads(fetch("https://nether.wowhead.com/forever/tooltip/%s/%s" % (kind, ident)))
+            if d.get("name"):
+                val = {"n": d["name"], "q": d.get("quality"), "i": d.get("icon")}
+                zone = (d.get("map") or {}).get("zone") if kind == "npc" else None
+                if zone:
+                    val["z"] = zone
+                if kind == "item":
+                    text = WS.sub(" ", re.sub(r"<[^>]+>", " ", d.get("tooltip") or ""))
+                    val["req"] = re.findall(r"Requires ([A-Z][A-Za-z' ]+?) - (Friendly|Honored|Revered|Exalted)", text)
+        except Exception:
+            val = None
+    if val is None and kind == "quest":
+        # a guide sometimes writes an npc id into a quest tag
+        try:
+            d = json.loads(fetch("https://nether.wowhead.com/forever/tooltip/npc/%s" % ident))
+            if d.get("name"):
+                val = {"n": d["name"], "npc": True}
+        except Exception:
+            val = None
+    NAMES[key] = val
+    return val
+
+
+# names the guide pages themselves print in their links (factions and skills have no tooltip)
+PAGE_NAMES = {}
+
+
+def read_page_names(html):
+    pat = r'/forever/(faction|skill|zone|item|npc|quest|spell|object|currency)=(\d+)(?:/([a-z0-9-]+))?"[^>]*>([^<]*)</a>'
+    for kind, ident, slug, text in re.findall(pat, html):
+        # a link can carry any text the author typed: take it only when it is the thing's own name
+        text = text.strip()
+        if text and slug and re.sub(r"[^a-z0-9]+", "-", text.lower().replace("'", "")).strip("-") == slug:
+            PAGE_NAMES["%s:%s" % (kind, ident)] = text
+    small = {"Of", "The", "And", "In"}
+    for kind, ident, slug in re.findall(r"/forever/(faction|skill|zone)=(\d+)/([a-z0-9-]+)", html):
+        words = slug.replace("-", " ").title().split()
+        words = [w.lower() if k and w in small else w for k, w in enumerate(words)]
+        PAGE_NAMES.setdefault("%s:%s" % (kind, ident), " ".join(words))
+
+
+UNRESOLVED = set()
+
+
+def name_of(kind, ident):
+    key = "%s:%s" % (kind, ident)
+    val = NAMES.get(key)
+    name = val["n"] if val else PAGE_NAMES.get(key)
+    if not name:
+        UNRESOLVED.add(key)  # the guide links something Wowhead has no name for: leave it out
+        return ""
+    if kind == "quest" and not (val and val.get("npc")):
+        return "Quest: " + name
+    return name
+
+
+def prefetch(keys):
+    todo = [k for k in sorted(set(keys)) if "%s:%s" % k not in NAMES]
+    with concurrent.futures.ThreadPoolExecutor(8) as ex:
+        list(ex.map(lambda k: lookup(*k), todo))
+    json.dump(NAMES, open(NAMES_FILE, "w", encoding="utf-8"))
+
+
+# Parsing ------------------------------------------------------------------
+
+def unescape(s):
+    s = s.replace(BS + "r" + BS + "n", "\n").replace(BS + "n", "\n").replace(BS + "/", "/").replace(BS + '"', '"')
+    return re.sub(re.escape(BS) + "u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), s)
+
+
+def plain(s):
+    return WS.sub(" ", TAG.sub("", s)).strip()
+
+
+def side_in(text):
+    # the faction a piece of text is marked for; marks of both factions in it mean "everyone"
+    found = set()
+    for m in SIDE.finditer(text):
+        word = m.group(1) or m.group(2)
+        found.add("A" if (m.group(3) or word == "alliance") else "H")
+    return found.pop() if len(found) == 1 else ""
+
+
+def cell_lines(raw):
+    return [x for x in raw.replace("[br]", "\n").split("\n") if x.strip()]
+
+
+def parse_items(raw):
+    # items of a cell in order, each with its faction mark and the note written next to it
+    tokens = []
+    for m in re.finditer(r"side_(alliance|horde)|icons/(alliance|horde)\.png|(27798)\.png|\[item=(\d+)", raw):
+        if m.group(4):
+            tokens.append(("item", int(m.group(4))))
+        else:
+            tokens.append(("side", side_in(m.group(0))))
+    items = [t[1] for t in tokens if t[0] == "item"]
+    sides = {}
+    marks_first = bool(tokens) and tokens[0][0] == "side"
+    pending, last = "", None
+    for kind, val in tokens:
+        if kind == "side":
+            if marks_first:
+                pending = val
+            elif last is not None:
+                sides[last] = val
+        else:
+            last = val
+            if marks_first and pending:
+                sides[val] = pending
+                pending = ""
+    notes, current = {}, None
+    for line in cell_lines(raw):
+        ids = re.findall(r"\[item=(\d+)", line)
+        text = plain(re.sub(r"\[item=\d+[^\]]*\]", "", line))
+        if ids:
+            current = int(ids[-1])
+        if text and current is not None:
+            notes[current] = (notes.get(current, "") + " " + text).strip()
+    # "Set:" followed by a set link has no text left once the link is gone
+    notes = {i: re.sub(r"\s*\b[A-Za-z]+:\s*$", "", n).strip() for i, n in notes.items()}
+    return [(i, sides.get(i, ""), notes.get(i, "")) for i in items]
+
+
+def parse_source(raw):
+    # lines of a source cell: text with entity ids still in it, faction mark, reputation ids
+    out = []
+    for line in cell_lines(raw):
+        stripped = line.strip()
+        text = re.sub(r"\[url=[^\]]*\](.*?)\[/url\]", r"\1", stripped)
+        text = re.sub(r"\[icon[^\]]*\]|\[/icon\]|\[img[^\]]*\]", "", text)
+        entry = {"raw": text, "side": side_in(stripped), "factions": re.findall(r"\[faction=(\d+)", stripped)}
+        if not entry["side"]:
+            words = {(a or b).lower() for a, b in re.findall(r"\((Alliance|Horde)(?: only)?\)|\b(Alliance|Horde) only\b", plain(stripped), re.I)}
+            if len(words) == 1:
+                entry["side"] = "A" if words.pop() == "alliance" else "H"
+        small = stripped.startswith("[small]")
+        if small and out:
+            out[-1].setdefault("extra", []).append(text)
+            out[-1]["factions"] += entry["factions"]
+            out[-1]["side"] = out[-1]["side"] or entry["side"]
+        elif TAG.sub("", text).strip() or ENT.search(text):
+            out.append(entry)
+    return out
+
+
+def source_text(entry):
+    def fmt(t):
+        t = ENT.sub(lambda m: name_of(m.group(1), m.group(2)), t)
+        t = plain(t)
+        t = re.sub(r"\(\s*\)", "", t)  # brackets left empty by a name that could not be resolved
+        t = WS.sub(" ", t).strip(" -/,:")
+        whole = re.fullmatch(r"\(([^()]*)\)", t)
+        return whole.group(1).strip() if whole else t
+    text = fmt(entry["raw"])
+    extra = [x for x in (fmt(e) for e in entry.get("extra", [])) if x]
+    if extra:
+        text = "%s (%s)" % (text, ", ".join(extra)) if text else ", ".join(extra)
+    return text
+
+
+# Raid instances: a row that drops there belongs to phase 1, not to the pre-raid list.
+RAID_ZONES = {"Molten Core", "Onyxia's Lair", "Blackwing Lair", "Zul'Gurub", "Ruins of Ahn'Qiraj", "Temple of Ahn'Qiraj",
+              "Ahn'Qiraj", "Naxxramas"}
+RAID_WORDS = re.compile("Molten Core|Onyxia|Blackwing Lair|Zul'Gurub|Ahn'Qiraj|Naxxramas|Not Currently Available", re.I)
+
+
+def row_phase(r):
+    if RAID_WORDS.search(" ".join(source_text(line) for line in r["src"])):
+        return 1
+    for line in r["src"]:
+        for t in [line["raw"]] + line.get("extra", []):
+            for kind, ident in ENT.findall(t):
+                zone = ident if kind == "zone" else (NAMES.get("npc:" + ident) or {}).get("z") if kind == "npc" else None
+                if zone and name_of("zone", zone) in RAID_ZONES:
+                    return 1
+    return 0
+
+
+def slot_of(title, cls):
+    head = re.sub(r" for .*$", "", plain(title))
+    for key, label, inv in SLOT_KEYS:
+        if key in head:
+            if label == "Idol" and cls == "SHAMAN":
+                label = "Totem"
+            return label, list(inv)
+    return None
+
+
+def parse(html, cls):
+    i = html.find("[h2")
+    body = unescape(html[i:html.find("</script>", i)])
+    parts = re.split(r"\[h3[^\]]*\](.*?)\[/h3\]", body)
+    slots = []
+    for k in range(1, len(parts) - 1, 2):
+        slot = slot_of(parts[k], cls)
+        if not slot:
+            continue
+        sec = parts[k + 1].split("[h2")[0]
+        rows = []
+        for table in re.findall(r"\[table[^\]]*\](.*?)\[/table\]", sec, re.S):
+            trs = re.findall(r"\[tr\](.*?)\[/tr\]", table, re.S)
+            if not trs:
+                continue
+            head = [plain(x) for x in re.findall(r"\[td[^\]]*\](.*?)\[/td\]", trs[0], re.S)]
+            if "Item" not in head or "Source" not in head:
+                continue
+            ci, cs = head.index("Item"), head.index("Source")
+            cr = 0 if ci > 0 else None
+            for tr in trs[1:]:
+                tds = re.findall(r"\[td[^\]]*\](.*?)\[/td\]", tr, re.S)
+                if len(tds) <= max(ci, cs):
+                    continue
+                items = parse_items(tds[ci])
+                if not items:
+                    continue
+                rank = plain(tds[cr].replace("[br]", " ")) if cr is not None else "Other option"
+                rows.append({"rank": rank or "Other option", "items": items, "src": parse_source(tds[cs]),
+                             "low": (tds[cs] + tds[ci]).lower()})
+        if rows:
+            slots.append({"label": slot[0], "inv": slot[1], "rows": rows})
+    labels = [s["label"] for s in slots]
+    for s in slots:
+        # no off hand list: the one-handers of a dual wielder go in either hand
+        if s["label"] == "One-Hand" and "Off Hand" not in labels and "Shield" not in labels and cls in ("HUNTER", "ROGUE", "WARRIOR"):
+            s["inv"] = [16, 17]
+    slots.sort(key=lambda s: ORDER.index(s["label"]) if s["label"] in ORDER else 99)
+    mod = re.search(r'"dateModified":"(\d{4}-\d{2}-\d{2})', html)
+    return slots, (mod.group(1) if mod else "?")
+
+
+SIDE_BY_NAME = {}
+
+
+def resolve_sides(specs):
+    rows = [r for sp in specs for s in sp["slots"] for r in s["rows"]]
+    # 1. learn which side a reputation belongs to from the rows a guide marks itself
+    votes = {}
+    for r in rows:
+        if len(r["src"]) == len(r["items"]):
+            for (_, side, _), line in zip(r["items"], r["src"]):
+                side = side or line["side"]
+                if side and len(line["factions"]) == 1:
+                    votes.setdefault(line["factions"][0], set()).add(side)
+        for line in r["src"]:
+            if line["side"] and len(line["factions"]) == 1:
+                votes.setdefault(line["factions"][0], set()).add(line["side"])
+    side_of = {f: next(iter(s)) for f, s in votes.items() if len(s) == 1}
+    by_name = {name_of("faction", f): side for f, side in side_of.items()}
+    SIDE_BY_NAME.update(by_name)
+    # 2. the side of an item. Its own tooltip decides when it asks for a reputation: one side's
+    #    reputation makes it that side's item, both sides' (Don Julio's Band) make it everyone's.
+    #    Where the tooltip is silent, the guide's marks and wording are used.
+    for r in rows:
+        items = []
+        paired = len(r["src"]) == len(r["items"])
+        for k, (iid, side, note) in enumerate(r["items"]):
+            req = {by_name[n] for n, _ in ((NAMES.get("item:%d" % iid) or {}).get("req") or []) if n in by_name}
+            if len(req) == 1:
+                side = next(iter(req))
+            elif len(req) == 2:
+                side = ""
+            else:
+                if not side and paired and len(r["items"]) > 1:
+                    side = r["src"][k]["side"]
+                if not side and len(r["items"]) == 1:
+                    if "alliance only" in r["low"]:
+                        side = "A"
+                    elif "horde only" in r["low"]:
+                        side = "H"
+            items.append((iid, side, note))
+        r["items"] = items
+        # a reputation line of one side: the other faction does not see it (Don Julio's Band
+        # lists Stormpike Guard and Frostwolf Clan, each player gets their own)
+        for line in r["src"]:
+            sides = {side_of.get(f, "?") for f in line["factions"]}
+            if not line["side"] and len(sides) == 1 and "?" not in sides:
+                line["side"] = sides.pop()
+            elif len(sides) > 1:
+                line["side"] = ""  # one line naming the reputations of both sides
+    return side_of
+
+
+def lua_str(s):
+    return '"' + s.replace(BS, BS + BS).replace('"', BS + '"') + '"'
+
+
+def main():
+    def load(g):
+        cls, key, name, path = g
+        html = fetch(BASE + path)
+        read_page_names(html)
+        slots, modified = parse(html, cls)
+        return {"class": cls, "key": cls.lower() + "-" + key, "name": name, "url": BASE + path, "modified": modified, "slots": slots}
+
+    with concurrent.futures.ThreadPoolExecutor(6) as ex:
+        specs = list(ex.map(load, GUIDES))
+    empty = [sp["class"] + " " + sp["name"] for sp in specs if not sp["slots"]]
+    specs = [sp for sp in specs if sp["slots"]]  # a guide with no items yet gets no tab
+
+    keys, item_ids = [], []
+    for sp in specs:
+        for s in sp["slots"]:
+            for r in s["rows"]:
+                for iid, _, _ in r["items"]:
+                    if iid not in item_ids:
+                        item_ids.append(iid)
+                for line in r["src"]:
+                    for t in [line["raw"]] + line.get("extra", []):
+                        keys += ENT.findall(t)
+    keys += [("item", str(i)) for i in item_ids]
+    prefetch(keys)
+    side_of = resolve_sides(specs)
+    npc_zones = {str(v["z"]) for k, v in NAMES.items() if v and k.startswith("npc:") and v.get("z")}
+    prefetch([("zone", z) for z in npc_zones])
+
+    L = []
+    L.append("-- GENERATED by tools/build_data.py from the Wowhead Forever BiS guides. Do not edit by hand.")
+    L.append("-- Lists keep the guide's own order: row 1 is the guide's first pick for the slot.")
+    L.append("local _, ns = ...")
+    L.append("ns.data = {")
+    L.append("  built = %s," % lua_str(datetime.date.today().isoformat()))
+    L.append("  items = {")
+    missing = []
+    for iid in sorted(item_ids):
+        t = NAMES.get("item:%d" % iid) or {}
+        if not t.get("n"):
+            missing.append(iid)
+        L.append("    [%d] = { n = %s, q = %d, i = %s }," % (
+            iid, lua_str(t.get("n") or ("item " + str(iid))), int(t.get("q") or 1),
+            lua_str(t.get("i") or "inv_misc_questionmark")))
+    L.append("  },")
+    L.append("  specs = {")
+    raid_rows = 0
+    for sp in specs:
+        L.append("    { class = %s, key = %s, name = %s, url = %s, modified = %s, slots = {" % (
+            lua_str(sp["class"]), lua_str(sp["key"]), lua_str(sp["name"]), lua_str(sp["url"]), lua_str(sp["modified"])))
+        for s in sp["slots"]:
+            L.append("      { label = %s, inv = { %s }, rows = {" % (lua_str(s["label"]), ", ".join(str(x) for x in s["inv"])))
+            for r in s["rows"]:
+                items = []
+                for iid, side, note in r["items"]:
+                    f = "{ %d" % iid
+                    if side or note:
+                        f += ", " + (lua_str(side) if side else "nil")
+                    if note:
+                        f += ", " + lua_str(note)
+                    items.append(f + " }")
+                src, seen = [], {}
+                for line in r["src"]:
+                    text = source_text(line)
+                    if not text:
+                        continue
+                    if text in seen:
+                        # the two faction versions of a quest carry the same name: one line for both
+                        if seen[text]["side"] != line["side"]:
+                            seen[text]["side"] = ""
+                        continue
+                    seen[text] = {"text": text, "side": line["side"]}
+                    src.append(seen[text])
+                if len(src) != len(r["items"]) and len(r["src"]) == len(r["items"]) and len(r["items"]) > 1:
+                    # keep one line per item so the game can pair them
+                    src = [{"text": source_text(line) or "?", "side": line["side"]} for line in r["src"]]
+                if len(r["items"]) == 1:
+                    # an item of both factions whose guide names one side's reputation only:
+                    # the other side gets its line from the item's own tooltip
+                    req = [(n, st, SIDE_BY_NAME[n]) for n, st in ((NAMES.get("item:%d" % r["items"][0][0]) or {}).get("req") or []) if n in SIDE_BY_NAME]
+                    have = {x["side"] for x in src}
+                    if len({x[2] for x in req}) == 2 and "" not in have and len(have) == 1:
+                        for n, st, sd in req:
+                            if sd not in have:
+                                src.append({"text": "%s with %s" % (st, n), "side": sd})
+                src_lua = ", ".join("{ %s%s }" % (lua_str(x["text"]), (", " + lua_str(x["side"])) if x["side"] else "") for x in src)
+                phase = row_phase(r)
+                raid_rows += phase
+                L.append("        { rank = %s, items = { %s }, src = { %s }%s }," % (
+                    lua_str(r["rank"]), ", ".join(items), src_lua, ", phase = 1" if phase else ""))
+            L.append("      } },")
+        L.append("    } },")
+    L.append("  },")
+    L.append("}")
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(L) + "\n")
+    for sp in specs:
+        print("%-8s %-14s %s | %2d slots %3d rows | %s" % (
+            sp["class"], sp["name"], sp["modified"], len(sp["slots"]), sum(len(s["rows"]) for s in sp["slots"]),
+            " ".join("%s:%d" % (s["label"].replace(" ", ""), len(s["rows"])) for s in sp["slots"])))
+    print("items", len(item_ids), "| missing item names", missing)
+    print("reputation sides learned:", {name_of("faction", f): s for f, s in side_of.items()})
+    print("names left out (unknown to Wowhead):", sorted(UNRESOLVED))
+    print("guides with no items yet:", empty)
+    print("rows tagged phase 1 (raid):", raid_rows)
+    print("zones the listed npcs live in:", sorted({name_of("zone", z) for z in npc_zones}))
+
+
+if __name__ == "__main__":
+    main()
