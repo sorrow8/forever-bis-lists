@@ -286,15 +286,6 @@ local function CreateSlotButton(parent, i)
 		offset = 0
 		ns.Refresh()
 	end)
-	-- hovering a slot shows what you wear there
-	b:SetScript("OnEnter", function(self)
-		if self.inv and GetInventoryItemID("player", self.inv) then
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-			GameTooltip:SetInventoryItem("player", self.inv)
-			GameTooltip:Show()
-		end
-	end)
-	b:SetScript("OnLeave", TipLeave)
 	b.index = i
 	return b
 end
@@ -306,7 +297,6 @@ local function FillSlotButton(b, slot, selected)
 	else
 		b.icon:SetColorTexture(0.12, 0.12, 0.14, 1)
 	end
-	b.inv = slot.inv[1]
 	b.label:SetText(slot.label)
 	if selected then
 		b.label:SetTextColor(GOLD[1], GOLD[2], GOLD[3])

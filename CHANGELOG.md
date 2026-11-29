@@ -1,3 +1,7 @@
+# 1.0.1
+
+- Hovering a slot in the left column no longer pops up the tooltip of the item you wear there.
+
 # 1.0.0
 
 - First release: ranked Best in Slot lists from the Wowhead class guides for all 9 classes, a tab per spec of your class.
