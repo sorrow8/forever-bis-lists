@@ -1,3 +1,7 @@
+# 1.0.2
+
+- Lists rebuilt from the Wowhead guides as of November 29: the Holy Priest list grew from 20 to 56 rows and now covers every slot; small changes for Beast Mastery Hunter, Elemental Shaman and Enhancement Shaman.
+
 # 1.0.1
 
 - Hovering a slot in the left column no longer pops up the tooltip of the item you wear there.

@@ -2,7 +2,7 @@
 -- Lists keep the guide's own order: row 1 is the guide's first pick for the slot.
 local _, ns = ...
 ns.data = {
-  built = "2026-11-28",
+  built = "2026-11-29",
   items = {
     [647] = { n = "Destiny", q = 4, i = "inv_sword_19" },
     [811] = { n = "Axe of the Deep Woods", q = 4, i = "inv_axe_07" },
@@ -110,6 +110,7 @@ ns.data = {
     [11925] = { n = "Ghostshroud", q = 3, i = "inv_helmet_41" },
     [11927] = { n = "Legplates of the Eternal Guardian", q = 3, i = "inv_pants_04" },
     [11928] = { n = "Thaurissan's Royal Scepter", q = 3, i = "inv_mace_13" },
+    [11932] = { n = "Guiding Stave of Wisdom", q = 3, i = "inv_staff_30" },
     [11933] = { n = "Imperial Jewel", q = 3, i = "inv_misc_gem_sapphire_01" },
     [11934] = { n = "Emperor's Seal", q = 3, i = "inv_jewelry_ring_24" },
     [11962] = { n = "Manacle Cuffs", q = 3, i = "inv_bracer_13" },
@@ -391,6 +392,7 @@ ns.data = {
     [18048] = { n = "Mastersmith's Hammer", q = 3, i = "inv_hammer_06" },
     [18102] = { n = "Dragonrider Boots", q = 3, i = "inv_boots_05" },
     [18289] = { n = "Barbed Thorn Necklace", q = 3, i = "inv_jewelry_necklace_09" },
+    [18296] = { n = "Marksman Bands", q = 3, i = "inv_bracer_06" },
     [18301] = { n = "Lethtendris's Wand", q = 3, i = "inv_wand_06" },
     [18306] = { n = "Gloves of Shadowy Mist", q = 3, i = "inv_gauntlets_22" },
     [18309] = { n = "Gloves of Restoration", q = 3, i = "inv_gauntlets_20" },
@@ -402,6 +404,7 @@ ns.data = {
     [18322] = { n = "Waterspout Boots", q = 3, i = "inv_boots_08" },
     [18323] = { n = "Satyr's Bow", q = 3, i = "inv_weapon_bow_03" },
     [18327] = { n = "Whipvine Cord", q = 3, i = "inv_belt_17" },
+    [18345] = { n = "Murmuring Ring", q = 3, i = "inv_jewelry_ring_15" },
     [18346] = { n = "Threadbare Trousers", q = 3, i = "inv_pants_09" },
     [18349] = { n = "Gauntlets of Accuracy", q = 3, i = "inv_gauntlets_12" },
     [18350] = { n = "Amplifying Cloak", q = 3, i = "inv_misc_cape_18" },
@@ -810,7 +813,6 @@ ns.data = {
     [252604] = { n = "Blue Dragonscale Helm", q = 4, i = "inv_helmet_09" },
     [252605] = { n = "Black Dragonscale Helm", q = 4, i = "inv_helmet_09" },
     [252606] = { n = "Pristine Scorpid Leggings", q = 4, i = "inv_pants_mail_36" },
-    [254049] = { n = "Nethergeld Shoulders", q = 3, i = "inv_shoulder_22" },
     [254061] = { n = "Nethergeld Cuffs", q = 3, i = "inv_bracer_23b" },
     [254065] = { n = "Netherflame Cuffs", q = 3, i = "inv_bracer_23a" },
     [254067] = { n = "Netherpearl Cuffs", q = 3, i = "inv_bracer_13" },
@@ -1745,7 +1747,7 @@ ns.data = {
         { rank = "Great", items = { { 272435 } }, src = { { "Sold by Pix Xizzix for 50x Tarnished Undermine Real" } } },
       } },
     } },
-    { class = "HUNTER", key = "hunter-beast-mastery", name = "Beast Mastery", url = "https://www.wowhead.com/forever/guide/classes/hunter/beast-mastery/bis-gear", modified = "2026-11-25", slots = {
+    { class = "HUNTER", key = "hunter-beast-mastery", name = "Beast Mastery", url = "https://www.wowhead.com/forever/guide/classes/hunter/beast-mastery/bis-gear", modified = "2026-11-28", slots = {
       { label = "Head", inv = { 1 }, rows = {
         { rank = "BiS", items = { { 252605 } }, src = { { "Black Dragonscale Helm (Leatherworking): Rugged Leather x20, Black Dragonscale x40, Enchanted Leather x12, Cured Rugged Hide x4, Pristine Scale x10, Rune Thread x2, Fel Leather x20" } } },
         { rank = "Great", items = { { 18421 } }, src = { { "Quest (Dire Maul)" } } },
@@ -1787,12 +1789,13 @@ ns.data = {
         { rank = "Option", items = { { 280084 } }, src = { { "Sabella No-Eyes" } } },
       } },
       { label = "Wrists", inv = { 9 }, rows = {
-        { rank = "BiS", items = { { 22011 } }, src = { { "Quest" } } },
+        { rank = "BiS", items = { { 18296 } }, src = { { "Zone Drop (Dire Maul)" } } },
+        { rank = "Great", items = { { 13211 } }, src = { { "Halycon (Blackrock Spire)" } } },
+        { rank = "Great", items = { { 22011 } }, src = { { "Quest" } } },
         { rank = "Great", items = { { 18375 } }, src = { { "Prince Tortheldrin (Dire Maul)" } } },
         { rank = "Great", items = { { 270125 } }, src = { { "Quest (Dire Maul)" } } },
         { rank = "Good", items = { { 16710 } }, src = { { "Drop" } } },
         { rank = "Good", items = { { 16681 } }, src = { { "Drop" } } },
-        { rank = "Good", items = { { 15679, nil, "of Agility" } }, src = { { "Zone Drop (Dire Maul)" } } },
       } },
       { label = "Hands", inv = { 10 }, rows = {
         { rank = "BiS", items = { { 15063 } }, src = { { "Devilsaur Gauntlets (Leatherworking): Rugged Leather x30, Devilsaur Leather x8, Rune Thread" } } },
@@ -1867,7 +1870,7 @@ ns.data = {
         { rank = "BiS (Pure single target)", items = { { 13023 } }, src = { { "Drop" } } },
         { rank = "Great (Pure single target)", items = { { 15296, nil, "of Agility" } }, src = { { "Drop" } } },
         { rank = "Good", items = { { 2099 } }, src = { { "Drop" } } },
-        { rank = "Option", items = { { 12653 } }, src = { { "Shadow Hunter Vosh'gajin (Blackrock Spire)" } } },
+        { rank = "Option (Pure single target)", items = { { 12653 } }, src = { { "Shadow Hunter Vosh'gajin (Blackrock Spire)" } } },
         { rank = "Option", items = { { 18680 } }, src = { { "Zone Drop (Scholomance)" } } },
       } },
     } },
@@ -2434,54 +2437,94 @@ ns.data = {
         { rank = "Good", items = { { 249385 } }, src = { { "Formula: Brilliant Wand" } } },
       } },
     } },
-    { class = "PRIEST", key = "priest-holy", name = "Holy", url = "https://www.wowhead.com/forever/guide/classes/priest/holy/bis-gear", modified = "2026-11-17", slots = {
+    { class = "PRIEST", key = "priest-holy", name = "Holy", url = "https://www.wowhead.com/forever/guide/classes/priest/holy/bis-gear", modified = "2026-11-29", slots = {
       { label = "Head", inv = { 1 }, rows = {
-        { rank = "BiS", items = { { 260212 } }, src = { { "Quest (Azshara)" } } },
-        { rank = "Great", items = { { 14140 } }, src = { { "Crafted (Tailoring)" } } },
-        { rank = "Good", items = { { 254137 } }, src = { { "Crafted (Tailoring)" } } },
+        { rank = "BiS", items = { { 226947 } }, src = { { "Vendor" } } },
+        { rank = "Great", items = { { 260212 } }, src = { { "Quest reward" } } },
+        { rank = "Good", items = { { 14140 } }, src = { { "Crafted (Tailoring)" } } },
+        { rank = "Option", items = { { 16693 } }, src = { { "Kirtonos the Herald (Scholomance)" } } },
       } },
       { label = "Neck", inv = { 2 }, rows = {
         { rank = "BiS", items = { { 1443 } }, src = { { "Drop" } } },
         { rank = "Great", items = { { 18723 } }, src = { { "Ramstein the Gorger (Stratholme)" } } },
         { rank = "Good", items = { { 13960 } }, src = { { "Kirtonos the Herald (Scholomance)" } } },
+        { rank = "Option", items = { { 13141 } }, src = { { "General Drakkisath (Blackrock Spire)" } } },
       } },
       { label = "Shoulders", inv = { 3 }, rows = {
-        { rank = "BiS", items = { { 14139 } }, src = { { "Mooncloth Shoulders (Tailoring): Bolt of Runecloth x5, Mooncloth x5, Rune Thread" } } },
-        { rank = "Great", items = { { 22405 } }, src = { { "Cannon Master Willey (Stratholme)" } } },
-        { rank = "Good", items = { { 254049 } }, src = { { "Crafted (Tailoring)" } } },
+        { rank = "BiS", items = { { 226951 } }, src = { { "Vendor" } } },
+        { rank = "Great", items = { { 14139 } }, src = { { "Mooncloth Shoulders (Tailoring): Bolt of Runecloth x5, Mooncloth x5, Rune Thread" } } },
+        { rank = "Good", items = { { 22405 } }, src = { { "Cannon Master Willey (Stratholme)" } } },
+        { rank = "Option", items = { { 16695 } }, src = { { "Solakar Flamewreath (Blackrock Spire)" } } },
       } },
       { label = "Back", inv = { 15 }, rows = {
         { rank = "BiS", items = { { 18510 } }, src = { { "Hide of the Wild (Leatherworking): Rugged Leather x30, Living Essence x12, Essence of Water x10, Larval Acid x8, Cured Rugged Hide x3, Rune Thread x8" } } },
+        { rank = "Great", items = { { 272413 } }, src = { { "Pix Xizzix (Tarnished Undermine Real)" } } },
+        { rank = "Good", items = { { 18496 } }, src = { { "Illyanna Ravenoak (Dire Maul)" } } },
+        { rank = "Option", items = { { 13386 } }, src = { { "Kirtonos the Herald (Stratholme)" } } },
       } },
       { label = "Chest", inv = { 5 }, rows = {
         { rank = "BiS", items = { { 14154 } }, src = { { "Truefaith Vestments (Tailoring): Bolt of Runecloth x12, Mooncloth x8, Righteous Orb x2, Golden Pearl x2, Ghost Dye x8, Rune Thread x2, Viridian Dye x10" } } },
+        { rank = "Great", items = { { 13346 } }, src = { { "Baron Rivendare (Stratholme)" } } },
+        { rank = "Good", items = { { 226945 } }, src = { { "Tier 0.5 questline" } } },
+        { rank = "Option", items = { { 16690 } }, src = { { "General Drakkisath (Blackrock Spire)" } } },
       } },
       { label = "Wrists", inv = { 9 }, rows = {
-        { rank = "BiS", items = { { 13958 } }, src = { { "Quest (Blackrock Spire)" } } },
+        { rank = "BiS", items = { { 226949 } }, src = { { "Quest: An Earnest Proposition (Orgrimmar)" }, { "Vendor" } } },
+        { rank = "Great", items = { { 22313 } }, src = { { "Quest: General Drakkisath's Command / Quest: General Drakkisath's Demise" } } },
+        { rank = "Good", items = { { 16697 } }, src = { { "Stratholme trash" } } },
+        { rank = "Option", items = { { 254061 } }, src = { { "Crafted (Tailoring)" } } },
       } },
       { label = "Hands", inv = { 10 }, rows = {
-        { rank = "BiS", items = { { 12554 } }, src = { { "Zone Drop (Blackrock Depths)" } } },
+        { rank = "BiS", items = { { 226950 } }, src = { { "Dawn Gloves and Belt Set" }, { "Vendor" } } },
+        { rank = "Great", items = { { 12554 } }, src = { { "Princess Moira Bronzebeard (Blackrock Depths)" } } },
+        { rank = "Good", items = { { 14146 } }, src = { { "Crafted (Tailoring)" } } },
+        { rank = "Option", items = { { 16692 } }, src = { { "Archivist Galford (Stratholme)" } } },
       } },
       { label = "Waist", inv = { 6 }, rows = {
-        { rank = "BiS", items = { { 19047 } }, src = { { "Wisdom of the Timbermaw (Tailoring): Bolt of Runecloth x8, Essence of Earth x3, Living Essence x3, Ironweb Spider Silk x2" } } },
+        { rank = "BiS", items = { { 272394 } }, src = { { "Pix Xizzix (Stranglethorn Vale)" } } },
+        { rank = "Great", items = { { 19047 } }, src = { { "Wisdom of the Timbermaw (Tailoring): Bolt of Runecloth x8, Essence of Earth x3, Living Essence x3, Ironweb Spider Silk x2" } } },
+        { rank = "Good", items = { { 18327 } }, src = { { "Alzzin the Wildshaper (Dire Maul)" } } },
       } },
       { label = "Legs", inv = { 7 }, rows = {
-        { rank = "BiS", items = { { 18386 } }, src = { { "Illyanna Ravenoak (Dire Maul)" } } },
+        { rank = "BiS", items = { { 226946 } }, src = { { "Vendor" } } },
+        { rank = "Great", items = { { 18386 } }, src = { { "Illyanna Ravenoak (Dire Maul)" } } },
+        { rank = "Good", items = { { 14137 } }, src = { { "Crafted (Tailoring)" } } },
+        { rank = "Option", items = { { 11841 } }, src = { { "Fineous Darkvire (Blackrock Depths)" } } },
       } },
       { label = "Feet", inv = { 8 }, rows = {
-        { rank = "BiS", items = { { 13282 } }, src = { { "Spirestone Lord Magus (Blackrock Spire)" } } },
+        { rank = "BiS", items = { { 226952 } }, src = { { "Vendor" } } },
+        { rank = "Great", items = { { 13282 } }, src = { { "Spirestone Lord Magus (Blackrock Spire)" } } },
+        { rank = "Good", items = { { 275609 } }, src = { { "Crafted (Tailoring)" } } },
+        { rank = "Option", items = { { 15802 } }, src = { { "Crafted (Tailoring)" } } },
       } },
       { label = "Rings", inv = { 11, 12 }, rows = {
-        { rank = "BiS", items = { { 16058 }, { 22334, nil, "/" } }, src = { { "Quest: In Dreams (Western Plaguelands) / Zone Drop (Stratholme)" } } },
+        { rank = "BiS", items = { { 272407 }, { 16058, nil, "/" } }, src = { { "Pix Xizzix / Quest: In Dreams (Western Plaguelands)" } } },
+        { rank = "Great", items = { { 22334 } }, src = { { "Zone Drop (Stratholme)" } } },
+        { rank = "Good", items = { { 13178 } }, src = { { "Urok Doomhowl (Blackrock Spire)" } } },
+        { rank = "Option", items = { { 18345 } }, src = { { "World Drop" } } },
       } },
       { label = "Trinkets", inv = { 13, 14 }, rows = {
-        { rank = "BiS", items = { { 272439 }, { 18469, nil, "/" } }, src = { { "Pix Xizzix (Stranglethorn Vale): / Quest: Holy Bologna: What the Light Won't Tell You (Dire Maul)" } } },
+        { rank = "BiS", items = { { 18469 }, { 272439, nil, "/" } }, src = { { "Quest: Holy Bologna: What the Light Won't Tell You (Dire Maul) / Pix Xizzix" } } },
+        { rank = "Great", items = { { 11819 } }, src = { { "Golem Lord Argelmach (Blackrock Depths)" } } },
+        { rank = "Good", items = { { 11832 } }, src = { { "Ambassador Flamelash (Blackrock Depths)" } } },
+        { rank = "Option", items = { { 12930 } }, src = { { "Jed Runewatcher (Blackrock Spire)" } } },
       } },
       { label = "One-Hand", inv = { 16 }, rows = {
         { rank = "BiS", items = { { 13360 } }, src = { { "Zone Drop (Stratholme)" } } },
+        { rank = "Great", items = { { 22315 } }, src = { { "Dungeon Drop" } } },
+      } },
+      { label = "Two-Hand", inv = { 16 }, rows = {
+        { rank = "BiS", items = { { 812 } }, src = { { "World Drop" } } },
+        { rank = "Option", items = { { 11932 } }, src = { { "Emperor Dagran Thaurissan (Blackrock Depths)" } } },
       } },
       { label = "Off Hand", inv = { 17 }, rows = {
         { rank = "BiS", items = { { 15805 } }, src = { { "Quest: Kirtonos the Herald (Scholomance)" } } },
+      } },
+      { label = "Wand", inv = { 18 }, rows = {
+        { rank = "BiS", items = { { 22254 } }, src = { { "Secret Safe (Blackrock Depths)" } } },
+        { rank = "Great", items = { { 13938 } }, src = { { "Kirtonos the Herald (Scholomance)" } } },
+        { rank = "Good", items = { { 17745 } }, src = { { "Crafted (Enchanting)" } } },
+        { rank = "Option", items = { { 18301 } }, src = { { "Kirtonos the Herald (Scholomance)" } } },
       } },
     } },
     { class = "PRIEST", key = "priest-shadow", name = "Shadow", url = "https://www.wowhead.com/forever/guide/classes/priest/shadow/bis-gear", modified = "2026-11-25", slots = {
@@ -2599,7 +2642,7 @@ ns.data = {
         { rank = "Option", items = { { 22408 } }, src = { { "Baron Rivendare" }, { "Stratholme" } } },
       } },
     } },
-    { class = "SHAMAN", key = "shaman-elemental", name = "Elemental", url = "https://www.wowhead.com/forever/guide/classes/shaman/elemental/bis-gear", modified = "2026-11-26", slots = {
+    { class = "SHAMAN", key = "shaman-elemental", name = "Elemental", url = "https://www.wowhead.com/forever/guide/classes/shaman/elemental/bis-gear", modified = "2026-11-28", slots = {
       { label = "Head", inv = { 1 }, rows = {
         { rank = "BiS", items = { { 227002 } }, src = { { "Tier 0.5 Quest Chain" } } },
         { rank = "Great", items = { { 22267 } }, src = { { "General Drakkisath" }, { "Blackrock Spire" } } },
@@ -2716,7 +2759,7 @@ ns.data = {
         { rank = "Great", items = { { 22335 } }, src = { { "Lord Valthalak" }, { "Blackrock Spire" } } },
         { rank = "Great", items = { { 280082 } }, src = { { "Mopes" }, { "Blackmaw Hold" } } },
         { rank = "Good", items = { { 280023 } }, src = { { "Nanaya" }, { "The Shaper's Terrace" } } },
-        { rank = "Good", items = { { 873 } }, src = { { "World Drop" } } },
+        { rank = "Good", items = { { 20556 } }, src = { { "Quest: Da Voodoo" } } },
       } },
       { label = "Off Hand", inv = { 17 }, rows = {
         { rank = "BiS", items = { { 19315 } }, src = { { "Alterac Valley Vendors" }, { "Exalted" } } },
@@ -2732,7 +2775,7 @@ ns.data = {
         { rank = "Good", items = { { 249398 } }, src = { { "Enchanting" }, { "Formula: Polished Driftwood Icon" } } },
       } },
     } },
-    { class = "SHAMAN", key = "shaman-enhancement", name = "Enhancement", url = "https://www.wowhead.com/forever/guide/classes/shaman/enhancement/bis-gear", modified = "2026-11-27", slots = {
+    { class = "SHAMAN", key = "shaman-enhancement", name = "Enhancement", url = "https://www.wowhead.com/forever/guide/classes/shaman/enhancement/bis-gear", modified = "2026-11-29", slots = {
       { label = "Head", inv = { 1 }, rows = {
         { rank = "BiS", items = { { 227002 } }, src = { { "T0.5 Questline" } } },
         { rank = "Great", items = { { 252605 } }, src = { { "Crafted by Leatherworking" } } },
@@ -2805,9 +2848,10 @@ ns.data = {
       } },
       { label = "Two-Hand", inv = { 16 }, rows = {
         { rank = "BiS", items = { { 19323 } }, src = { { "Sold by Thanthaldis Snowgleam" } } },
-        { rank = "Great", items = { { 280056 } }, src = { { "Impaan the Imprisoner" } } },
-        { rank = "Great", items = { { 280018 } }, src = { { "Thunderhoof" } } },
-        { rank = "Great", items = { { 13285 } }, src = { { "Spirestone Battle Lord" } } },
+        { rank = "Great", items = { { 1263 } }, src = { { "World Drop" } } },
+        { rank = "Good", items = { { 280056 } }, src = { { "Impaan the Imprisoner" } } },
+        { rank = "Good", items = { { 280018 } }, src = { { "Thunderhoof" } } },
+        { rank = "Good", items = { { 13285 } }, src = { { "Spirestone Battle Lord" } } },
         { rank = "Option for AoE", items = { { 12969 } }, src = { { "The Beast" } } },
       } },
       { label = "Totem", inv = { 18 }, rows = {
@@ -2911,7 +2955,7 @@ ns.data = {
         { rank = "Great", items = { { 11928 } }, src = { { "Emperor Dagran Thaurissan (Blackrock Depths)" } } },
       } },
     } },
-    { class = "MAGE", key = "mage-arcane", name = "Arcane", url = "https://www.wowhead.com/forever/guide/classes/mage/arcane/bis-gear", modified = "2026-11-27", slots = {
+    { class = "MAGE", key = "mage-arcane", name = "Arcane", url = "https://www.wowhead.com/forever/guide/classes/mage/arcane/bis-gear", modified = "2026-11-28", slots = {
       { label = "Head", inv = { 1 }, rows = {
         { rank = "BiS", items = { { 226935 } }, src = { { "Quest: Saving the Best for Last & Quest: Saving the Best for Last - T0.5 Quest Chain" } } },
         { rank = "BiS", items = { { 22267 } }, src = { { "General Drakkisath - Blackrock Spire" } } },
