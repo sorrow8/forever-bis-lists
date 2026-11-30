@@ -15,7 +15,7 @@ Forever BiS Lists shows the ranked Best in Slot gear lists from the Wowhead clas
 - Loads the lists of your own class only
 - Open it with `/bis`
 
-The lists are the ones from the [Wowhead class guides](https://www.wowhead.com/forever/guides/classes) for WoW: Forever. Each tab shows the date its guide was last updated. Assassination Rogue has no list yet because that guide is still empty.
+The lists are the ones from the [Wowhead class guides](https://www.wowhead.com/forever/guides/classes) for WoW: Forever. Each tab shows the date its guide was last updated.
 
 **Download:** [CurseForge](https://www.curseforge.com/wow/addons/forever-bis-lists) or the [latest GitHub release](https://github.com/sorrow8/forever-bis-lists/releases/latest).
 

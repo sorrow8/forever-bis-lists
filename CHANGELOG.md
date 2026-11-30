@@ -1,3 +1,7 @@
+# 1.0.3
+
+- Lists rebuilt from the Wowhead guides as of November 30: Assassination Rogue now has a list (68 rows), the Combat Rogue list grew from 75 to 91 rows; small changes for Survival Hunter, Restoration Shaman, Frost Mage and all three Warlock specs.
+
 # 1.0.2
 
 - Lists rebuilt from the Wowhead guides as of November 29: the Holy Priest list grew from 20 to 56 rows and now covers every slot; small changes for Beast Mastery Hunter, Elemental Shaman and Enhancement Shaman.
