@@ -1,3 +1,8 @@
+# 1.0.4
+
+- Lists rebuilt from the Wowhead guides as of December 8: 19 of the 28 guides changed. Holy Paladin now lists the Soulforge set in place of Lightforge (62 to 70 rows), Beast Mastery Hunter grew from 95 to 104 rows, Holy Priest from 56 to 63 with more weapon and off hand picks, Shadow Priest from 81 to 87, and most other specs gained or swapped one to three items.
+- Survival Hunter has two tabs now, Survival Weaving and Survival Melee: the Wowhead guide gives each build its own list for every slot.
+
 # 1.0.3
 
 - Lists rebuilt from the Wowhead guides as of November 30: Assassination Rogue now has a list (68 rows), the Combat Rogue list grew from 75 to 91 rows; small changes for Survival Hunter, Restoration Shaman, Frost Mage and all three Warlock specs.

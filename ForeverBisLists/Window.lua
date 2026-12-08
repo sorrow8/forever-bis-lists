@@ -431,12 +431,21 @@ local function Create()
 	title:SetText("BiS Lists")
 	title:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
 
-	local x = PAD + 2 + title:GetStringWidth() + 20
+	-- Four long tab names (a spec the guide splits into two builds) must stop short of the phase
+	-- picker: the tabs then give up some of the space around their names.
+	local first = PAD + 2 + title:GetStringWidth() + 20
+	local room = W - first - 171 -- close button 9 + 26, gap 8, phase picker 118, gap 10
+	local total = 0
 	for i, spec in ipairs(ns.specs) do
-		local tab = CreateTab(head, spec)
+		tabs[i] = CreateTab(head, spec)
+		total = total + tabs[i]:GetWidth() + 2
+	end
+	local trim = total > room and math.min(14, math.ceil((total - room) / #tabs)) or 0
+	local x = first
+	for _, tab in ipairs(tabs) do
+		tab:SetWidth(tab:GetWidth() - trim)
 		tab:SetPoint("LEFT", x, 0)
 		x = x + tab:GetWidth() + 2
-		tabs[i] = tab
 	end
 
 	local close = CreateFrame("Button", nil, head)

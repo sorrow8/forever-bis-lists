@@ -9,7 +9,7 @@ import re
 import urllib.request
 
 BASE = "https://www.wowhead.com/forever/"
-# class token, spec key, tab name, guide
+# class token, spec key, tab name, guide[, the guide's own tab when it lists several builds]
 GUIDES = [
     ("WARRIOR", "arms", "Arms", "guide/classes/warrior/arms/bis-gear"),
     ("WARRIOR", "fury", "Fury", "guide/classes/warrior/fury/bis-gear"),
@@ -19,7 +19,8 @@ GUIDES = [
     ("PALADIN", "retribution", "Retribution", "guide/classes/paladin/retribution/bis-gear"),
     ("HUNTER", "beast-mastery", "Beast Mastery", "guide/classes/hunter/beast-mastery/bis-gear"),
     ("HUNTER", "marksmanship", "Marksmanship", "guide/classes/hunter/marksmanship/bis-gear"),
-    ("HUNTER", "survival", "Survival", "guide/classes/hunter/survival/bis-gear"),
+    ("HUNTER", "survival-weaving", "Survival Weaving", "guide/classes/hunter/survival/bis-gear", "Melee Weaving"),
+    ("HUNTER", "survival-melee", "Survival Melee", "guide/classes/hunter/survival/bis-gear", "Full Melee"),
     ("ROGUE", "assassination", "Assassination", "guide/classes/rogue/assassination/bis-gear"),
     ("ROGUE", "combat", "Combat", "guide/classes/rogue/combat/bis-gear"),
     ("ROGUE", "subtlety", "Subtlety", "guide/classes/rogue/subtlety/bis-gear"),
@@ -54,7 +55,8 @@ SIDE = re.compile(r"side_(alliance|horde)|icons/(alliance|horde)\.png|(27798)\.p
 SLOT_KEYS = [
     ("Non-Dagger Main-Hand", "Main Hand (no dagger)", [16]), ("Dagger Main-Hand", "Main Hand (dagger)", [16]),
     ("Main-Hand", "Main Hand", [16]), ("Two-Handed", "Two-Hand", [16]), ("One-Handed", "One-Hand", [16]),
-    ("Off-Hand", "Off Hand", [17]), ("Offhand", "Off Hand", [17]), ("Shield", "Shield", [17]),
+    ("Off-Hand", "Off Hand", [17]), ("Offhand", "Off Hand", [17]), ("Off Hand", "Off Hand", [17]),
+    ("Shield", "Shield", [17]),
     ("Ranged", "Ranged", [18]), ("Wand", "Wand", [18]), ("Libram", "Libram", [18]), ("Idol", "Idol", [18]),
     ("Relic", "Relic", [18]), ("Weapon", "Weapon", [16]),
     ("Head", "Head", [1]), ("Neck", "Neck", [2]), ("Shoulder", "Shoulders", [3]), ("Back", "Back", [15]),
@@ -276,7 +278,41 @@ def slot_of(title, cls):
     return None
 
 
-def parse(html, cls):
+def table_rows(sec):
+    rows = []
+    for table in re.findall(r"\[table[^\]]*\](.*?)\[/table\]", sec, re.S):
+        trs = re.findall(r"\[tr\](.*?)\[/tr\]", table, re.S)
+        if not trs:
+            continue
+        head = [plain(x) for x in re.findall(r"\[td[^\]]*\](.*?)\[/td\]", trs[0], re.S)]
+        if "Item" not in head or "Source" not in head:
+            continue
+        ci, cs = head.index("Item"), head.index("Source")
+        cr = 0 if ci > 0 else None
+        for tr in trs[1:]:
+            tds = re.findall(r"\[td[^\]]*\](.*?)\[/td\]", tr, re.S)
+            if len(tds) <= max(ci, cs):
+                continue
+            items = parse_items(tds[ci])
+            if not items:
+                continue
+            rank = plain(tds[cr].replace("[br]", " ")) if cr is not None else "Other option"
+            rows.append({"rank": rank or "Other option", "items": items, "src": parse_source(tds[cs]),
+                         "low": (tds[cs] + tds[ci]).lower()})
+    return rows
+
+
+def tab_block(sec, tab):
+    # a guide with several builds gives each slot one tab per build: only the build asked for
+    m = re.search(r'\[tab name="%s"\]' % re.escape(tab), sec)
+    if not m:
+        return sec
+    rest = sec[m.end():]
+    end = re.search(r"\[tab name=|\[/tabs\]", rest)
+    return rest[:end.start()] if end else rest
+
+
+def parse(html, cls, tab=None):
     i = html.find("[h2")
     body = unescape(html[i:html.find("</script>", i)])
     parts = re.split(r"\[h3[^\]]*\](.*?)\[/h3\]", body)
@@ -286,28 +322,15 @@ def parse(html, cls):
         if not slot:
             continue
         sec = parts[k + 1].split("[h2")[0]
-        rows = []
-        for table in re.findall(r"\[table[^\]]*\](.*?)\[/table\]", sec, re.S):
-            trs = re.findall(r"\[tr\](.*?)\[/tr\]", table, re.S)
-            if not trs:
-                continue
-            head = [plain(x) for x in re.findall(r"\[td[^\]]*\](.*?)\[/td\]", trs[0], re.S)]
-            if "Item" not in head or "Source" not in head:
-                continue
-            ci, cs = head.index("Item"), head.index("Source")
-            cr = 0 if ci > 0 else None
-            for tr in trs[1:]:
-                tds = re.findall(r"\[td[^\]]*\](.*?)\[/td\]", tr, re.S)
-                if len(tds) <= max(ci, cs):
-                    continue
-                items = parse_items(tds[ci])
-                if not items:
-                    continue
-                rank = plain(tds[cr].replace("[br]", " ")) if cr is not None else "Other option"
-                rows.append({"rank": rank or "Other option", "items": items, "src": parse_source(tds[cs]),
-                             "low": (tds[cs] + tds[ci]).lower()})
-        if rows:
-            slots.append({"label": slot[0], "inv": slot[1], "rows": rows})
+        chunks = [(slot, sec)]
+        if tab:
+            # inside a build's tab the weapons are split once more, under h4 headings
+            sub = re.split(r"\[h4[^\]]*\](.*?)\[/h4\]", tab_block(sec, tab))
+            chunks = [(slot, sub[0])] + [(slot_of(sub[j], cls) or slot, sub[j + 1]) for j in range(1, len(sub) - 1, 2)]
+        for sl, text in chunks:
+            rows = table_rows(text)
+            if rows:
+                slots.append({"label": sl[0], "inv": sl[1], "rows": rows})
     labels = [s["label"] for s in slots]
     for s in slots:
         # no off hand list: the one-handers of a dual wielder go in either hand
@@ -376,10 +399,10 @@ def lua_str(s):
 
 def main():
     def load(g):
-        cls, key, name, path = g
+        cls, key, name, path = g[:4]
         html = fetch(BASE + path)
         read_page_names(html)
-        slots, modified = parse(html, cls)
+        slots, modified = parse(html, cls, g[4] if len(g) > 4 else None)
         return {"class": cls, "key": cls.lower() + "-" + key, "name": name, "url": BASE + path, "modified": modified, "slots": slots}
 
     with concurrent.futures.ThreadPoolExecutor(6) as ex:

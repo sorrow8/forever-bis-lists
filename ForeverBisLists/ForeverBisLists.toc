@@ -2,7 +2,7 @@
 ## Title: Forever BiS Lists
 ## Notes: Ranked best-in-slot gear lists for every class from the Wowhead guides, in a window and in item tooltips.
 ## Author: sorrow8
-## Version: 1.0.3
+## Version: 1.0.4
 ## SavedVariables: ForeverBisListsDB
 
 Data.lua
