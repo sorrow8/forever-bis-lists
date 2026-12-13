@@ -85,8 +85,9 @@ except Exception:
 
 def lookup(kind, ident):
     key = "%s:%s" % (kind, ident)
-    if key in NAMES:
-        return NAMES[key]
+    had = NAMES.get(key)
+    if key in NAMES and not (kind == "item" and had and "lv" not in had):
+        return had
     val = None
     if kind in ("item", "npc", "quest", "zone", "currency", "spell", "object"):
         try:
@@ -99,6 +100,10 @@ def lookup(kind, ident):
                 if kind == "item":
                     text = WS.sub(" ", re.sub(r"<[^>]+>", " ", d.get("tooltip") or ""))
                     val["req"] = re.findall(r"Requires ([A-Z][A-Za-z' ]+?) - (Friendly|Honored|Revered|Exalted)", text)
+                    lv = re.search(r"Item Level (\d+)", text)
+                    val["lv"] = int(lv.group(1)) if lv else 0
+                    drop = re.search(r"Dropped by: (.+?) Drop Chance", text)
+                    val["drop"] = drop.group(1).strip() if drop else ""
         except Exception:
             val = None
     if val is None and kind == "quest":
@@ -109,6 +114,8 @@ def lookup(kind, ident):
                 val = {"n": d["name"], "npc": True}
         except Exception:
             val = None
+    if val is None and had:
+        return had  # the request failed: keep what was known, and ask again next time
     NAMES[key] = val
     return val
 
@@ -147,7 +154,9 @@ def name_of(kind, ident):
 
 
 def prefetch(keys):
-    todo = [k for k in sorted(set(keys)) if "%s:%s" % k not in NAMES]
+    # an item cached before its level and "Dropped by" line were kept is asked for again
+    todo = [k for k in sorted(set(keys)) if "%s:%s" % k not in NAMES
+            or (k[0] == "item" and NAMES["%s:%s" % k] and "lv" not in NAMES["%s:%s" % k])]
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         list(ex.map(lambda k: lookup(*k), todo))
     json.dump(NAMES, open(NAMES_FILE, "w", encoding="utf-8"))
@@ -251,13 +260,59 @@ def source_text(entry):
 
 
 # Raid instances: a row that drops there belongs to phase 1, not to the pre-raid list.
+# Mount Hyjal is the open zone around the two Forever raids: its quests and vendors are not raid loot.
 RAID_ZONES = {"Molten Core", "Onyxia's Lair", "Blackwing Lair", "Zul'Gurub", "Ruins of Ahn'Qiraj", "Temple of Ahn'Qiraj",
-              "Ahn'Qiraj", "Naxxramas"}
-RAID_WORDS = re.compile("Molten Core|Onyxia|Blackwing Lair|Zul'Gurub|Ahn'Qiraj|Naxxramas|Not Currently Available", re.I)
+              "Ahn'Qiraj", "Naxxramas", "Hyjal Summit", "The Barrow Deeps", "Barrow Deeps"}
+# "The Watchers" is the reputation of the Barrow Deeps raid; "Raid Drop" is what a guide writes while
+# the boss is not known yet.
+RAID_WORDS = re.compile("Molten Core|Onyxia|Blackwing Lair|Zul'Gurub|Ahn'Qiraj|Naxxramas|Hyjal Summit|Barrows? Deeps?|"
+                        "The Watchers|Raid Drop|Not Currently Available", re.I)
+# names of the bosses that live in a raid, filled once the names are fetched: a guide sometimes
+# types a boss's name as plain text, with no link and no raid next to it
+RAID_BOSSES = set()
+
+
+def learn_raid_bosses(specs):
+    for key, val in NAMES.items():
+        if val and key.startswith("npc:") and val.get("z") and name_of("zone", val["z"]) in RAID_ZONES:
+            RAID_BOSSES.add(val["n"])
+    # Wowhead gives no zone for some bosses (Onyxia): a line that links one and names the raid tells
+    for sp in specs:
+        for s in sp["slots"]:
+            for r in s["rows"]:
+                for line in r["src"]:
+                    raw = " ".join([line["raw"]] + line.get("extra", []))
+                    npcs = [i for k, i in ENT.findall(raw) if k == "npc"]
+                    if len(npcs) == 1 and RAID_WORDS.search(source_text(line)):
+                        boss = NAMES.get("npc:" + npcs[0])
+                        if boss and not boss.get("z"):
+                            RAID_BOSSES.add(boss["n"])
+
+
+# A guide that does not know yet where a new item comes from writes this, or nothing at all.
+NO_SOURCE = re.compile(r"(unknown|unconfirmed|tbd|\?+)?\.?", re.I)
+RAID_LEVEL = 65  # item level of the first raid tier; dungeon loot with no source given is lower
+NEW_ITEMS = 100000  # ids from here on are items made for Forever; an old world drop can be level 65 too
 
 
 def row_phase(r):
-    if RAID_WORDS.search(" ".join(source_text(line) for line in r["src"])):
+    if r.get("raid"):
+        return 1  # the guide lists it under its own raid tab
+    text = " ".join(source_text(line) for line in r["src"])
+    if RAID_WORDS.search(text) or any(boss in text for boss in RAID_BOSSES):
+        return 1
+    tips = [NAMES.get("item:%d" % iid) or {} for iid, _, _ in r["items"]]
+    # the item's own tooltip names the raid boss it drops from
+    if any(tip.get("drop") in RAID_BOSSES for tip in tips):
+        return 1
+    # no source in the guide and raid-level gear: a raid item the guide has not placed yet
+    # (a link Wowhead has no name for is a source all the same; an item whose tooltip names a
+    # dungeon boss is that boss's)
+    linked = any(ENT.search(t) for line in r["src"] for t in [line["raw"]] + line.get("extra", []))
+    blank = all(NO_SOURCE.fullmatch(source_text(line).strip()) for line in r["src"])
+    if blank and not linked and any(
+            iid >= NEW_ITEMS and (tip.get("lv") or 0) >= RAID_LEVEL and not tip.get("drop")
+            for (iid, _, _), tip in zip(r["items"], tips)):
         return 1
     for line in r["src"]:
         for t in [line["raw"]] + line.get("extra", []):
@@ -278,6 +333,31 @@ def slot_of(title, cls):
     return None
 
 
+# the small icon a guide puts under a rank in place of the build's name
+ICON_WORDS = {"spell_shadow_shadowbolt": "Shadow", "spell_fire_soulburn": "Fire"}
+
+
+def rank_text(cell):
+    # "BiS" with "Raid BiS" in small print under it reads "BiS (Raid BiS)"
+    smalls = []
+
+    def take(m):
+        inner = m.group(1)
+        word = plain(inner)
+        if not word:
+            icon = re.search(r"\[icon name=([a-z0-9_]+)", inner)
+            word = ICON_WORDS.get(icon.group(1), "") if icon else ""
+        word = re.fullmatch(r"\((.*)\)", word).group(1) if re.fullmatch(r"\((.*)\)", word) else word
+        word = re.sub(r"\s*\(([^()]*)\)", r", \1", word)  # "Raid BiS (set)" inside brackets: "Raid BiS, set"
+        if word:
+            smalls.append(word)
+        return " "
+    main = plain(re.sub(r"\[small\](.*?)\[/small\]", take, cell, flags=re.S).replace("[br]", " "))
+    if smalls:
+        return ("%s (%s)" % (main, ", ".join(smalls))) if main else ", ".join(smalls)
+    return main
+
+
 def table_rows(sec):
     rows = []
     for table in re.findall(r"\[table[^\]]*\](.*?)\[/table\]", sec, re.S):
@@ -296,7 +376,7 @@ def table_rows(sec):
             items = parse_items(tds[ci])
             if not items:
                 continue
-            rank = plain(tds[cr].replace("[br]", " ")) if cr is not None else "Other option"
+            rank = rank_text(tds[cr]) if cr is not None else "Other option"
             rows.append({"rank": rank or "Other option", "items": items, "src": parse_source(tds[cs]),
                          "low": (tds[cs] + tds[ci]).lower()})
     return rows
@@ -310,6 +390,37 @@ def tab_block(sec, tab):
     rest = sec[m.end():]
     end = re.search(r"\[tab name=|\[/tabs\]", rest)
     return rest[:end.start()] if end else rest
+
+
+def tab_chunks(sec):
+    # a slot's text cut at its tabs: (tab name or None, how many tabs came before it, text)
+    out, name, pos, count = [], None, 0, 0
+    for m in re.finditer(r"""\[tab\b[^\]]*?\bname=["']([^"']*)["'][^\]]*\]|\[/tabs\]""", sec):
+        out.append((name, max(count - 1, 0), sec[pos:m.start()]))
+        pos = m.end()
+        name = m.group(1)
+        count = count + 1 if name is not None else 0
+    out.append((name, max(count - 1, 0), sec[pos:]))
+    return out
+
+
+def slot_rows(sec):
+    # Every table of the slot, tab after tab. A tab named for the raid ("Raid BiS Head") holds the
+    # picks that count from phase 1 on; a later tab named for one build ("Fast Weapons (Shockadin)")
+    # gets that build written next to its ranks.
+    rows = []
+    for name, before, text in tab_chunks(sec):
+        found = table_rows(text)
+        if name and re.match(r"raids?\b", name, re.I):
+            for r in found:
+                r["raid"] = True
+        build = re.search(r"\(([^()]+)\)\s*$", name or "")
+        if build and before > 0:
+            for r in found:
+                if build.group(1).lower() not in r["rank"].lower():
+                    r["rank"] = "%s (%s)" % (r["rank"], build.group(1))
+        rows += found
+    return rows
 
 
 def parse(html, cls, tab=None):
@@ -328,7 +439,7 @@ def parse(html, cls, tab=None):
             sub = re.split(r"\[h4[^\]]*\](.*?)\[/h4\]", tab_block(sec, tab))
             chunks = [(slot, sub[0])] + [(slot_of(sub[j], cls) or slot, sub[j + 1]) for j in range(1, len(sub) - 1, 2)]
         for sl, text in chunks:
-            rows = table_rows(text)
+            rows = table_rows(text) if tab else slot_rows(text)
             if rows:
                 slots.append({"label": sl[0], "inv": sl[1], "rows": rows})
     labels = [s["label"] for s in slots]
@@ -425,6 +536,7 @@ def main():
     side_of = resolve_sides(specs)
     npc_zones = {str(v["z"]) for k, v in NAMES.items() if v and k.startswith("npc:") and v.get("z")}
     prefetch([("zone", z) for z in npc_zones])
+    learn_raid_bosses(specs)
 
     L = []
     L.append("-- GENERATED by tools/build_data.py from the Wowhead Forever BiS guides. Do not edit by hand.")
@@ -503,6 +615,7 @@ def main():
     print("names left out (unknown to Wowhead):", sorted(UNRESOLVED))
     print("guides with no items yet:", empty)
     print("rows tagged phase 1 (raid):", raid_rows)
+    print("raid bosses known by name:", sorted(RAID_BOSSES))
     print("zones the listed npcs live in:", sorted({name_of("zone", z) for z in npc_zones}))
 
 

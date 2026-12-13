@@ -1,3 +1,10 @@
+# 1.0.5
+
+- Raid loot is in: switch to Phase 1 in the window to see what drops in Onyxia's Lair, Hyjal Summit and the Barrow Deeps. The Wowhead guides list it for Shadow Priest, Elemental Shaman, Affliction Warlock, Balance Druid and Restoration Druid so far. The other specs still show pre-raid gear in both views and get their raid loot once their guides do.
+- The rings of The Watchers, the Barrow Deeps reputation, moved from the pre-raid lists to Phase 1. For Demonology and Destruction Warlock they are the only raid items so far.
+- Lists rebuilt from the Wowhead guides as of December 14: 13 of the 29 lists changed. Affliction Warlock grew from 240 to 295 rows, Restoration Druid from 93 to 141, Shadow Priest from 87 to 113, Elemental Shaman from 99 to 117, Balance Druid from 73 to 86, Holy Paladin from 70 to 79; Retribution Paladin from 135 to 143 with the fast weapons for Shockadin.
+- A guide's small print under a rank now reads in brackets: "BiS (Raid BiS)", "Great (Pre-raid BiS)", "BiS (Technical)".
+
 # 1.0.4
 
 - Lists rebuilt from the Wowhead guides as of December 8: 19 of the 28 guides changed. Holy Paladin now lists the Soulforge set in place of Lightforge (62 to 70 rows), Beast Mastery Hunter grew from 95 to 104 rows, Holy Priest from 56 to 63 with more weapon and off hand picks, Shadow Priest from 81 to 87, and most other specs gained or swapped one to three items.

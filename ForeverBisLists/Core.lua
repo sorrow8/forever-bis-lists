@@ -50,7 +50,9 @@ function ns.Build()
 			specs[#specs + 1] = spec
 			spec.raidRows = 0
 			for _, slot in ipairs(spec.slots) do
-				local list, pos = {}, 0
+				-- A guide with a raid list and a pre-raid list for the slot names some items in both:
+				-- one the raid list has placed is not repeated by the pre-raid list under it.
+				local list, pos, raided = {}, 0, {}
 				for _, row in ipairs(slot.rows) do
 					if row.phase then
 						spec.raidRows = spec.raidRows + 1
@@ -58,7 +60,10 @@ function ns.Build()
 					if (row.phase or 0) <= phase then
 						local placed = false
 						for i, item in ipairs(row.items) do
-							if not item[2] or item[2] == side then
+							if (not item[2] or item[2] == side) and not (raided[item[1]] and not row.phase) then
+								if row.phase then
+									raided[item[1]] = true
+								end
 								if not placed then
 									pos = pos + 1
 									placed = true
