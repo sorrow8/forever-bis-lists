@@ -1,3 +1,8 @@
+# 1.0.6
+
+- Holy Paladin has raid loot now: the Wowhead guide added Onyxia's Lair, Hyjal Summit and the Barrow Deeps items, 79 to 129 rows. Switch to Phase 1 in the window to see them.
+- Affliction Warlock: one more item from the December 14 guide update.
+
 # 1.0.5
 
 - Raid loot is in: switch to Phase 1 in the window to see what drops in Onyxia's Lair, Hyjal Summit and the Barrow Deeps. The Wowhead guides list it for Shadow Priest, Elemental Shaman, Affliction Warlock, Balance Druid and Restoration Druid so far. The other specs still show pre-raid gear in both views and get their raid loot once their guides do.
