@@ -1,3 +1,11 @@
+# 1.0.7
+
+- Destruction Warlock has raid loot now: the Wowhead guide added Onyxia's Lair, Hyjal Summit and the Barrow Deeps items, 4 to 71 raid rows. Switch to Phase 1 in the window to see them.
+- Balance Druid: five more raid items (27 to 32).
+- Elemental Shaman: the raid items now name the boss that drops them.
+- Affliction Warlock: one more raid item.
+- Lists rebuilt as of December 15.
+
 # 1.0.6
 
 - Holy Paladin has raid loot now: the Wowhead guide added Onyxia's Lair, Hyjal Summit and the Barrow Deeps items, 79 to 129 rows. Switch to Phase 1 in the window to see them.
