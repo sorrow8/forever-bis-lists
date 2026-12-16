@@ -13,7 +13,7 @@ Forever BiS Lists shows the ranked Best in Slot gear lists from the Wowhead clas
 - Only items your faction can get
 - Pre-raid lists by default; switch to Phase 1 in the window to add the loot of Onyxia's Lair, Hyjal Summit and the Barrow Deeps where the guides list it
 - Loads the lists of your own class only
-- Open it with `/bis`
+- Open it with `/fbis` (`/bis` works too, unless another addon such as Forever Leveling BiS takes it)
 
 The lists are the ones from the [Wowhead class guides](https://www.wowhead.com/forever/guides/classes) for WoW: Forever. Each tab shows the date its guide was last updated.
 
@@ -23,4 +23,4 @@ The lists are the ones from the [Wowhead class guides](https://www.wowhead.com/f
 
 ---
 
-**RU:** списки лучших вещей (BiS) по каждому слоту из гайдов Wowhead для всех классов, в одном небольшом окне. В подсказке предмета пишет «BiS 1», «BiS 2», «BiS 3», чтобы не продать нужную вещь. Показывает только то, что доступно твоей фракции; по умолчанию пре-рейд. Открыть: `/bis`.
+**RU:** списки лучших вещей (BiS) по каждому слоту из гайдов Wowhead для всех классов, в одном небольшом окне. В подсказке предмета пишет «BiS 1», «BiS 2», «BiS 3», чтобы не продать нужную вещь. Показывает только то, что доступно твоей фракции; по умолчанию пре-рейд. Открыть: `/fbis`.

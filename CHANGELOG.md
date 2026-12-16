@@ -1,3 +1,12 @@
+# 1.0.8
+
+- `/fbis` opens the window. Forever Leveling BiS also uses `/bis`, so with both addons `/bis` could open the other one. `/bis` still works when it is free.
+- Arms and Fury Warrior have raid loot now: the Wowhead guides added Onyxia's Lair, Hyjal Summit and the Barrow Deeps items, 40 raid rows for Arms and 20 for Fury. Switch to Phase 1 in the window to see them.
+- Arcane Mage: 8 raid items, the first in its guide.
+- Restoration Druid: five more raid items (42 to 47); Affliction Warlock: six more (73 to 79).
+- Balance Druid: Bracers of the Unmade King now sit under Phase 1 (a Hyjal Summit drop).
+- Lists rebuilt as of December 16.
+
 # 1.0.7
 
 - Destruction Warlock has raid loot now: the Wowhead guide added Onyxia's Lair, Hyjal Summit and the Barrow Deeps items, 4 to 71 raid rows. Switch to Phase 1 in the window to see them.

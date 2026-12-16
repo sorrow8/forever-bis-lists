@@ -215,8 +215,10 @@ events:SetScript("OnEvent", function()
 	HookTooltips()
 end)
 
-SLASH_FOREVERBISLISTS1 = "/bis"
-SLASH_FOREVERBISLISTS2 = "/bislists"
+-- /fbis first: Forever Leveling BiS also takes /bis, and then /bis may open either addon.
+SLASH_FOREVERBISLISTS1 = "/fbis"
+SLASH_FOREVERBISLISTS2 = "/bis"
+SLASH_FOREVERBISLISTS3 = "/bislists"
 SlashCmdList["FOREVERBISLISTS"] = function(msg)
 	if not ns.db then
 		return
@@ -232,7 +234,7 @@ SlashCmdList["FOREVERBISLISTS"] = function(msg)
 	end
 	local show = false
 	if msg ~= "" then
-		-- "/bis prot" opens that tab
+		-- "/fbis prot" opens that tab
 		for _, spec in ipairs(ns.specs) do
 			if spec.name:lower():find(msg, 1, true) == 1 then
 				ns.db.spec[ns.class] = spec.key
