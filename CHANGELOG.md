@@ -1,3 +1,9 @@
+# 1.0.9
+
+- Raid loot for six more specs: the Wowhead guides added Onyxia's Lair, Hyjal Summit and the Barrow Deeps items. Combat Rogue 88 raid rows, Elemental Shaman 85 (was 18), Demonology Warlock 84 (was 4), Protection Warrior 62, Holy Priest 39, Enhancement Shaman 30. Switch to Phase 1 in the window to see them.
+- More raid items for Arcane Mage (8 to 43), Shadow Priest (27 to 37), Destruction Warlock (71 to 79), Arms Warrior (40 to 46) and Balance Druid (33 to 36).
+- Lists rebuilt as of December 18.
+
 # 1.0.8
 
 - `/fbis` opens the window. Forever Leveling BiS also uses `/bis`, so with both addons `/bis` could open the other one. `/bis` still works when it is free.
