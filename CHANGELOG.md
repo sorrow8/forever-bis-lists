@@ -1,3 +1,9 @@
+# 1.0.10
+
+- Raid loot for four more specs from the Wowhead guides: Fire Mage 43 raid rows, Frost Mage 42, Protection Paladin 41, Feral Tank Druid 38. Switch to Phase 1 in the window to see them.
+- A few more raid items for the three Warlock specs, Arms and Fury Warrior, Balance Druid and Enhancement Shaman.
+- Lists rebuilt as of December 20.
+
 # 1.0.9
 
 - Raid loot for six more specs: the Wowhead guides added Onyxia's Lair, Hyjal Summit and the Barrow Deeps items. Combat Rogue 88 raid rows, Elemental Shaman 85 (was 18), Demonology Warlock 84 (was 4), Protection Warrior 62, Holy Priest 39, Enhancement Shaman 30. Switch to Phase 1 in the window to see them.
