@@ -423,6 +423,82 @@ def slot_rows(sec):
     return rows
 
 
+# Gear planner sets ---------------------------------------------------------
+# A guide may give its raid set only as a gear planner link, with no table row for the items
+# (Retribution, December 2026). The link's last part ends in a list of slots: a flag (B = an
+# enchant follows), the slot's letter (A + inventory slot), the item id and the enchant, each a
+# number of 1 to 5 base64 characters whose first bits say how many characters it takes.
+B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+PLANNER_SIZES = [(32, 31, 0), (48, 15, 32), (56, 7, 1056), (60, 3, 33824), (62, 1, 1082400)]
+
+
+def planner_number(code, i):
+    first = B64.index(code[i])
+    for size, (limit, mask, base) in enumerate(PLANNER_SIZES, 1):
+        if first < limit:
+            value = first & mask
+            for ch in code[i + 1:i + size]:
+                value = value * 64 + B64.index(ch)
+            if i + size > len(code):
+                raise ValueError
+            return value + base, i + size
+    raise ValueError
+
+
+def planner_items(code):
+    # (inventory slot, item id) of a planner link; [] if its end does not read as a list of slots
+    for start in range(len(code)):
+        i, last, out = start, 0, []
+        try:
+            while i < len(code):
+                flag, slot = code[i], B64.index(code[i + 1])
+                if flag not in "AB" or not last < slot <= 19:
+                    raise ValueError
+                item, i = planner_number(code, i + 2)
+                if item < 1000:
+                    raise ValueError
+                if flag == "B":
+                    _, i = planner_number(code, i)
+                out.append((slot, item))
+                last = slot
+        except (ValueError, IndexError):
+            continue
+        if len(out) >= 8:
+            return out
+    return []
+
+
+def planner_rows(body, slots):
+    # the items of the raid sets that no table of their slot lists, put first in the slot as "BiS"
+    sets = []
+    for name, chunk in re.findall(r'\[tab name="([^"]*)"\](.*?)(?=\[tab name=|\[/tabs\])', body, re.S):
+        link = re.search(r"\[gear-planner=[^\]]*/([A-Za-z0-9_-]+)\]", chunk)
+        if not link or re.search(r"pre-?raid|pre-?bis|level|pvp", name, re.I):
+            continue
+        if not re.search(r"best in slot|bis|raid|phase", name, re.I):
+            continue
+        build = re.search(r"\(([^()]+)\)\s*$", name)
+        sets.append((build.group(1) if build else "", planner_items(link.group(1))))
+    sets = [x for x in sets if x[1]]
+    added = {}
+    for build, items in sets:
+        for inv, iid in items:
+            slot = next((s for s in slots if inv in s["inv"]), None)
+            if not slot or any(iid == i for r in slot["rows"] if not r.get("planner") for i, _, _ in r["items"]):
+                continue
+            row = added.get((id(slot), iid))
+            if not row:
+                row = {"rank": "BiS", "items": [(iid, "", "")], "src": [], "low": "", "raid": True, "planner": True, "builds": []}
+                added[(id(slot), iid)] = row
+                slot["rows"].insert(sum(1 for r in slot["rows"] if r.get("planner")), row)
+            if build not in row["builds"]:
+                row["builds"].append(build)
+    for row in added.values():
+        builds = [b for b in row.pop("builds") if b]
+        if builds and len(builds) < len(sets):
+            row["rank"] = "BiS (%s)" % ", ".join(builds)
+
+
 def parse(html, cls, tab=None):
     i = html.find("[h2")
     body = unescape(html[i:html.find("</script>", i)])
@@ -448,6 +524,7 @@ def parse(html, cls, tab=None):
         if s["label"] == "One-Hand" and "Off Hand" not in labels and "Shield" not in labels and cls in ("HUNTER", "ROGUE", "WARRIOR"):
             s["inv"] = [16, 17]
     slots.sort(key=lambda s: ORDER.index(s["label"]) if s["label"] in ORDER else 99)
+    planner_rows(body, slots)
     mod = re.search(r'"dateModified":"(\d{4}-\d{2}-\d{2})', html)
     return slots, (mod.group(1) if mod else "?")
 
@@ -594,6 +671,11 @@ def main():
                         for n, st, sd in req:
                             if sd not in have:
                                 src.append({"text": "%s with %s" % (st, n), "side": sd})
+                if not src and r.get("planner"):
+                    # a planner set names no source: the item's own tooltip names its boss
+                    drop = (NAMES.get("item:%d" % r["items"][0][0]) or {}).get("drop")
+                    if drop:
+                        src = [{"text": drop, "side": ""}]
                 src_lua = ", ".join("{ %s%s }" % (lua_str(x["text"]), (", " + lua_str(x["side"])) if x["side"] else "") for x in src)
                 phase = row_phase(r)
                 raid_rows += phase

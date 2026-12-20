@@ -1,3 +1,8 @@
+# 1.0.11
+
+- Retribution Paladin now has its raid list: 21 Phase 1 items for the Unsealed Wrath and Shockadin builds. The Wowhead guide gives this set only as a gear planner link, with no table rows, so the addon skipped it before.
+- The same fix adds raid sets for Discipline Priest (14 items) and Restoration Shaman (13), and a few missing raid picks for Feral Tank, Balance, Restoration Druid, Shadow Priest, Frost Mage, Warlock and Arms.
+
 # 1.0.10
 
 - Raid loot for four more specs from the Wowhead guides: Fire Mage 43 raid rows, Frost Mage 42, Protection Paladin 41, Feral Tank Druid 38. Switch to Phase 1 in the window to see them.
