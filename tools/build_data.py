@@ -408,9 +408,29 @@ def slot_rows(sec):
     # Every table of the slot, tab after tab. A tab named for the raid ("Raid BiS Head") holds the
     # picks that count from phase 1 on; a later tab named for one build ("Fast Weapons (Shockadin)")
     # gets that build written next to its ranks.
-    rows = []
-    for name, before, text in tab_chunks(sec):
+    # A slot split into build tabs next to a "Pre-Raid" tab ("Unsealed Wrath", "Shockadin",
+    # "Pre-Raid"): the build tabs are the raid picks, the second build gets its name next to its
+    # ranks, and an item a build tab already listed is not listed again by the next build.
+    chunks = tab_chunks(sec)
+    pre = re.compile(r"pre-?raid\b", re.I)
+    by_build = any(name and pre.match(name) for name, _, _ in chunks)
+    rows, seen, builds = [], set(), 0
+    for name, before, text in chunks:
         found = table_rows(text)
+        if by_build and name and not pre.match(name):
+            builds += 1
+            keep = []
+            for r in found:
+                key = tuple(sorted(iid for iid, _, _ in r["items"]))
+                if key in seen:
+                    continue
+                seen.add(key)
+                r["raid"] = True
+                if builds > 1 and name.lower() not in r["rank"].lower():
+                    r["rank"] = "%s (%s)" % (r["rank"], name)
+                keep.append(r)
+            rows += keep
+            continue
         if name and re.match(r"raids?\b", name, re.I):
             for r in found:
                 r["raid"] = True

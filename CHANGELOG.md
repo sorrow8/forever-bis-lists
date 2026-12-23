@@ -1,3 +1,10 @@
+# 1.0.12
+
+- Raid loot for four more specs from the Wowhead guides: Subtlety Rogue 89 raid rows, Assassination Rogue 70, Marksmanship Hunter 48, Beast Mastery Hunter 39. Switch to Phase 1 in the window to see them.
+- Retribution Paladin: the guide now splits every slot into Unsealed Wrath, Shockadin and Pre-Raid tabs. The build tabs become the Phase 1 list (21 to 135 raid rows), Shockadin picks are marked "(Shockadin)", and an item is no longer listed twice.
+- More rows for Holy Paladin, Combat Rogue, Restoration Shaman, Restoration Druid and the three Warlock specs.
+- Lists rebuilt as of December 23.
+
 # 1.0.11
 
 - Retribution Paladin now has its raid list: 21 Phase 1 items for the Unsealed Wrath and Shockadin builds. The Wowhead guide gives this set only as a gear planner link, with no table rows, so the addon skipped it before.
