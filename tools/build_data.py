@@ -404,20 +404,48 @@ def tab_chunks(sec):
     return out
 
 
+# a tab holding a guide's pre-raid list: "Pre-Raid", "Pre-BiS", "Full Melee pre-BiS", "True Pre-Raid BiS"
+PRE = re.compile(r"\bpre-?(raid|bis)\b", re.I)
+
+
+def build_slots(sec, tab, slot, cls):
+    # A guide with one tab per build and phase in every slot ("Full Melee P1 BiS", "Full Melee
+    # pre-BiS"): only the tabs of the build asked for, weapons split once more under h4 headings.
+    # The phase tab is the raid list; the pre-BiS tab is shown only before the raid, unless the build
+    # has no raid list in the slot yet.
+    parts = [(n, text) for n, _, text in tab_chunks(sec) if n and n.lower().startswith(tab.lower() + " ")]
+    has_raid = any(not PRE.search(n) for n, _ in parts)
+    acc = {}
+    for n, text in parts:
+        sub = re.split(r"\[h4[^\]]*\](.*?)\[/h4\]", text)
+        pieces = [(slot, sub[0])] + [(slot_of(sub[j], cls) or slot, sub[j + 1]) for j in range(1, len(sub) - 1, 2)]
+        for sl, piece in pieces:
+            rows = table_rows(piece)
+            for r in rows:
+                if not PRE.search(n):
+                    r["raid"] = True
+                elif has_raid:
+                    r["preraid"] = True
+            if rows:
+                acc.setdefault(sl[0], (sl, []))[1].extend(rows)
+    return [{"label": sl[0], "inv": sl[1], "rows": rows} for sl, rows in acc.values()]
+
+
 def slot_rows(sec):
     # Every table of the slot, tab after tab. A tab named for the raid ("Raid BiS Head") holds the
     # picks that count from phase 1 on; a later tab named for one build ("Fast Weapons (Shockadin)")
     # gets that build written next to its ranks.
     # A slot split into build tabs next to a "Pre-Raid" tab ("Unsealed Wrath", "Shockadin",
     # "Pre-Raid"): the build tabs are the raid picks, the second build gets its name next to its
-    # ranks, and an item a build tab already listed is not listed again by the next build.
+    # ranks, and an item a build tab already listed is not listed again by the next build. The
+    # Pre-Raid tab is its own list with its own ranks, shown only before the raid (upto = 0).
     chunks = tab_chunks(sec)
-    pre = re.compile(r"pre-?raid\b", re.I)
-    by_build = any(name and pre.match(name) for name, _, _ in chunks)
+    named = [name for name, _, _ in chunks if name]
+    by_build = any(PRE.search(n) for n in named) and any(not PRE.search(n) for n in named)
     rows, seen, builds = [], set(), 0
     for name, before, text in chunks:
         found = table_rows(text)
-        if by_build and name and not pre.match(name):
+        if by_build and name and not PRE.search(name):
             builds += 1
             keep = []
             for r in found:
@@ -431,6 +459,9 @@ def slot_rows(sec):
                 keep.append(r)
             rows += keep
             continue
+        if by_build and name and PRE.search(name):
+            for r in found:
+                r["preraid"] = True  # the guide's pre-raid list: left out once the raid list counts
         if name and re.match(r"raids?\b", name, re.I):
             for r in found:
                 r["raid"] = True
@@ -529,6 +560,9 @@ def parse(html, cls, tab=None):
         if not slot:
             continue
         sec = parts[k + 1].split("[h2")[0]
+        if tab and any(n and n.lower().startswith(tab.lower() + " ") for n, _, _ in tab_chunks(sec)):
+            slots += build_slots(sec, tab, slot, cls)
+            continue
         chunks = [(slot, sec)]
         if tab:
             # inside a build's tab the weapons are split once more, under h4 headings
@@ -697,10 +731,11 @@ def main():
                     if drop:
                         src = [{"text": drop, "side": ""}]
                 src_lua = ", ".join("{ %s%s }" % (lua_str(x["text"]), (", " + lua_str(x["side"])) if x["side"] else "") for x in src)
-                phase = row_phase(r)
+                phase = 0 if r.get("preraid") else row_phase(r)
                 raid_rows += phase
                 L.append("        { rank = %s, items = { %s }, src = { %s }%s }," % (
-                    lua_str(r["rank"]), ", ".join(items), src_lua, ", phase = 1" if phase else ""))
+                    lua_str(r["rank"]), ", ".join(items), src_lua,
+                    ", phase = 1" if phase else (", upto = 0" if r.get("preraid") else "")))
             L.append("      } },")
         L.append("    } },")
     L.append("  },")

@@ -1,3 +1,9 @@
+# 1.0.13
+
+- Phase 1 no longer mixes in a guide's separate pre-raid list. Where the Wowhead guide gives a slot a raid tab and a pre-raid tab, each with its own ranks, Phase 1 shows the raid tab and Pre-raid shows the pre-raid tab. Before, a pre-raid "Great" could sit under a raid "Good". This applies to Retribution Paladin, Elemental Shaman, Beast Mastery, Marksmanship and Survival (Full Melee) Hunter.
+- Survival Full Melee has its raid list now (106 rows): the guide split each slot into build and phase tabs, and the old reader missed them.
+- Five more items for each Warlock spec. Lists rebuilt as of December 24.
+
 # 1.0.12
 
 - Raid loot for four more specs from the Wowhead guides: Subtlety Rogue 89 raid rows, Assassination Rogue 70, Marksmanship Hunter 48, Beast Mastery Hunter 39. Switch to Phase 1 in the window to see them.

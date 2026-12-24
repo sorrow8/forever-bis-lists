@@ -4,7 +4,8 @@ local ADDON, ns = ...
 
 ns.QUALITY = { [0] = "9d9d9d", "ffffff", "1eff00", "0070dd", "a335ee", "ff8000" }
 -- What can be had at each point of the game. A row the data marks with a phase is raid loot;
--- the pre-raid list leaves it out.
+-- the pre-raid list leaves it out. A row marked upto = 0 belongs to a guide's separate pre-raid
+-- list and is left out from Phase 1 on.
 ns.PHASES = { { id = 0, name = "Pre-raid" }, { id = 1, name = "Phase 1" } }
 
 local POS = { "ffd100", "c8ccd6", "d28b4c" } -- gold, silver, bronze
@@ -57,7 +58,8 @@ function ns.Build()
 					if row.phase then
 						spec.raidRows = spec.raidRows + 1
 					end
-					if (row.phase or 0) <= phase then
+					-- upto: the last phase that shows the row (a guide's own pre-raid list, ranked on its own)
+					if (row.phase or 0) <= phase and phase <= (row.upto or phase) then
 						local placed = false
 						for i, item in ipairs(row.items) do
 							if (not item[2] or item[2] == side) and not (raided[item[1]] and not row.phase) then
