@@ -377,8 +377,11 @@ def table_rows(sec):
             if not items:
                 continue
             rank = rank_text(tds[cr]) if cr is not None else "Other option"
-            rows.append({"rank": rank or "Other option", "items": items, "src": parse_source(tds[cs]),
-                         "low": (tds[cs] + tds[ci]).lower()})
+            row = {"rank": rank or "Other option", "items": items, "src": parse_source(tds[cs]),
+                   "low": (tds[cs] + tds[ci]).lower()}
+            if rows and rows[-1] == row:
+                continue  # the guide wrote the same line twice in a row
+            rows.append(row)
     return rows
 
 

@@ -1,3 +1,12 @@
+# 1.0.14
+
+- Fury Warrior: the Wowhead guide added raid loot to most slots, 21 to 36 raid rows. Switch to Phase 1 in the window to see them.
+- Assassination, Combat and Subtlety Rogue, all three Warlock specs: many Barrow Deeps items now name the boss that drops them, where the guide used to say "unknown".
+- Warlock: new ranks for many items. The three Rogue lists no longer include the PvP belt and bracers, as in the guides.
+- Beast Mastery Hunter: new rank for The Uncertain Circle.
+- An item a guide writes twice in a row is listed once.
+- Lists rebuilt as of December 26.
+
 # 1.0.13
 
 - Phase 1 no longer mixes in a guide's separate pre-raid list. Where the Wowhead guide gives a slot a raid tab and a pre-raid tab, each with its own ranks, Phase 1 shows the raid tab and Pre-raid shows the pre-raid tab. Before, a pre-raid "Great" could sit under a raid "Good". This applies to Retribution Paladin, Elemental Shaman, Beast Mastery, Marksmanship and Survival (Full Melee) Hunter.
